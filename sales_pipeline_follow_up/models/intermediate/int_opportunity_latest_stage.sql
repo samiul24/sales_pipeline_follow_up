@@ -1,12 +1,5 @@
--- Latest stage per opportunity, as of the reporting_date var.
--- Stage changes dated after the reporting date are ignored, so a back-dated run
--- sees the pipeline exactly as it was on that day.
--- Ties on changed_at (e.g. two events logged in the same second) are broken by the
--- higher stage_event_id, i.e. the event recorded last.
-
 with stage_history as (
     select * from {{ ref('stg_crm__opportunity_stage_history') }}
-    where cast(changed_at as date) <= {{ reporting_date() }}
 ),
 
 ranked as (

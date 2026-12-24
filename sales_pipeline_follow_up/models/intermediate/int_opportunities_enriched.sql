@@ -1,6 +1,3 @@
--- Opportunities joined to their owner. Owners missing from the directory are kept
--- (left join) and treated as not active.
-
 with opportunities as (
     select * from {{ ref('stg_crm__opportunities') }}
 ),
