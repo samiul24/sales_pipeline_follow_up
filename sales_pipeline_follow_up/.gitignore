@@ -1,0 +1,4 @@
+target/
+dbt_packages/
+logs/
+sales_pipeline_follow_up_venv/

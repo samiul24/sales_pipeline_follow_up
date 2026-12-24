@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: stg_crm__opportunities
+    description: Cleaned CRM opportunities with typed columns. One row per opportunity, test records included.
+    columns:
+      - name: opportunity_id
+        description: CRM opportunity identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: opportunity_name
+        description: Opportunity (deal) name.
+      - name: owner_id
+        description: Employee id of the opportunity owner. May not exist in the sales people directory.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_crm__sales_people')
+                field: employee_id
+              config:
+                severity: warn
+      - name: amount
+        description: Opportunity amount. Null when the amount has not been entered in the CRM.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: created_at
+        description: Timestamp the opportunity was created.
+        data_tests: [not_null]
+      - name: created_date
+        description: Date the opportunity was created.
+      - name: is_test_record
+        description: True for test records that must be excluded from business reporting.
+        data_tests: [not_null]
+
+  - name: stg_crm__tasks
+    description: >
+      Cleaned CRM tasks. One row per task. Tasks with no opportunity_id are removed
+      because they cannot be attributed to an opportunity.
+    columns:
+      - name: task_id
+        description: CRM task identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: opportunity_id
+        description: Opportunity the task belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__opportunities')
+                field: opportunity_id
+      - name: task_status_name
+        description: CRM task status.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Not Started', 'In Progress', 'Completed']
+      - name: created_at
+        description: Timestamp the task was created.
+      - name: due_date
+        description: Task due date. Null when no due date was set.
+      - name: completed_at
+        description: Timestamp the task was completed. Null for open tasks.
+      - name: task_status
+        description: True when the task is open, meaning task_status_name is not Completed.
+
+  - name: stg_crm__opportunity_stage_history
+    description: Cleaned stage-change events. One row per stage change.
+    columns:
+      - name: stage_event_id
+        description: Stage-change event identifier (primary key). Used as tie-breaker for equal timestamps.
+        data_tests: [unique, not_null]
+      - name: opportunity_id
+        description: Opportunity whose stage changed.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__opportunities')
+                field: opportunity_id
+      - name: stage_name
+        description: Stage the opportunity moved into.
+        data_tests: [not_null]
+      - name: changed_at
+        description: Timestamp of the stage change.
+        data_tests: [not_null]
+
+  - name: stg_crm__sales_people
+    description: Cleaned sales people directory. One row per employee.
+    columns:
+      - name: employee_id
+        description: Employee identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: employee_name
+        description: Employee full name.
+      - name: role
+        description: Employee sales role.
+      - name: team_lead
+        description: Name of the employee's team lead.
+      - name: is_active
+        description: True when the employee is currently active.

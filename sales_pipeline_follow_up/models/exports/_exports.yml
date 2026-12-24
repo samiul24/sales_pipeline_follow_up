@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: export_fct_sales_pipeline_health
+    description: CSV copy of fct_sales_pipeline_health. Not used by the Power BI dashboard.
+    columns:
+      - name: opportunity_id
+        description: Primary key.
+        data_tests: [unique, not_null]

@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: int_opportunity_latest_stage
+    description: Latest stage per opportunity as of the reporting date.
+    columns:
+      - name: opportunity_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: latest_stage
+        description: Most recent stage.
+      - name: latest_stage_changed_at
+        description: When the most recent stage change happened.
+
+  - name: int_opportunity_task_summary
+    description: Task counts and latest task activity per opportunity as of the reporting date.
+    columns:
+      - name: opportunity_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: total_task_count
+        description: Number of tasks.
+      - name: open_task_count
+        description: Tasks open on the reporting date.
+      - name: overdue_task_count
+        description: Open tasks due before the reporting date.
+      - name: completed_task_count
+        description: Tasks completed by the reporting date.
+      - name: latest_task_completed_at
+        description: Latest task completion time.
+      - name: latest_task_created_at
+        description: Latest task creation time.
+      - name: latest_task_activity_at
+        description: Latest completion time, or latest creation time if no task is completed.
+
+  - name: int_opportunities_enriched
+    description: Opportunities with owner attributes.
+    columns:
+      - name: opportunity_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: is_owner_found
+        description: True if the owner exists in sales people.
+      - name: is_owner_active
+        description: True if the owner exists and is active.

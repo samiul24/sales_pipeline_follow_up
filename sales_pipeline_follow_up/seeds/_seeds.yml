@@ -1,0 +1,59 @@
+version: 2
+
+seeds:
+  - name: src_crm_opportunities
+    description: Raw CRM opportunities as exported from the CRM. One row per opportunity.
+    config:
+      column_types:
+        opportunity_id: varchar
+        opportunity_name: varchar
+        owner_id: varchar
+        amount: decimal(18,2)
+        created_at: timestamp
+        is_test_record: boolean
+    columns:
+      - name: opportunity_id
+        description: CRM opportunity identifier.
+        data_tests: [unique, not_null]
+
+  - name: src_crm_tasks
+    description: Raw CRM follow-up tasks. One row per task. Some tasks are not linked to an opportunity.
+    config:
+      column_types:
+        task_id: varchar
+        opportunity_id: varchar
+        task_status: varchar
+        created_at: timestamp
+        due_date: date
+        completed_at: timestamp
+    columns:
+      - name: task_id
+        description: CRM task identifier.
+        data_tests: [unique, not_null]
+
+  - name: src_opportunity_stage_history
+    description: Raw stage-change events. One row per stage change of an opportunity.
+    config:
+      column_types:
+        stage_event_id: integer
+        opportunity_id: varchar
+        stage_name: varchar
+        changed_at: timestamp
+    columns:
+      - name: stage_event_id
+        description: Stage-change event identifier.
+        data_tests: [unique, not_null]
+
+  - name: src_sales_people
+    description: Raw sales people directory. One row per employee.
+    config:
+      column_types:
+        employee_id: varchar
+        employee_name: varchar
+        role: varchar
+        team_lead: varchar
+        is_active: boolean
+    columns:
+      - name: employee_id
+        description: Employee identifier.
+        data_tests: [unique, not_null]
